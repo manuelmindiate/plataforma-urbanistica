@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Relatório Urbano</h2>
+    <a href="{{ url_for('baixar_relatorio_pdf') }}" class="btn btn-success">
+        Baixar Relatório PDF
+    </a>
+</div>
+
+<div class="section-card mb-4">
+    <h4>Alertas Prioritários</h4>
+    {% if alertas %}
+        <ul class="mt-3">
+            {% for alerta in alertas %}
+                <li>{{ alerta }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">Sem alertas prioritários.</p>
+    {% endif %}
+</div>
+
+<div class="section-card mb-4">
+    <h4>Ranking das Zonas</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Zona</th>
+                    <th>Nível</th>
+                    <th>Score</th>
+                    <th>Área Disponível</th>
+                    <th>Ocupação</th>
+                    <th>Crescimento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for z in zonas_analise %}
+                <tr>
+                    <td>{{ z.nome }}</td>
+                    <td>{{ z.nivel }}</td>
+                    <td>{{ z.score }}</td>
+                    <td>{{ z.area_disponivel }}%</td>
+                    <td>{{ z.ocupacao_solo }}%</td>
+                    <td>{{ z.crescimento_populacional }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="section-card">
+    <h4>Projetos Registados</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Projeto</th>
+                    <th>Zona</th>
+                    <th>Resultado</th>
+                    <th>Uso</th>
+                    <th>Altura</th>
+                    <th>Densidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in projetos %}
+                <tr>
+                    <td>{{ p.nome }}</td>
+                    <td>{{ p.zona.nome if p.zona else "Sem zona" }}</td>
+                    <td>{{ p.resultado }}</td>
+                    <td>{{ p.uso_proposto }}</td>
+                    <td>{{ p.altura_proposta }}</td>
+                    <td>{{ p.densidade_proposta }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

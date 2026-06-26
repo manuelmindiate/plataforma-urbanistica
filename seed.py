@@ -128,7 +128,8 @@ def seed_data():
         db.session.add_all([projeto1, projeto2, projeto3])
         db.session.commit()
 
-        for projeto in [projeto1, projeto2, projeto3]:
+        projetos = [projeto1, projeto2, projeto3]
+        for projeto in projetos:
             resultado = verificar_projeto(projeto.id)
             projeto.resultado = resultado["status"]
 

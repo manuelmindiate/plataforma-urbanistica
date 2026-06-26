@@ -7,7 +7,6 @@ class Zona(db.Model):
     __tablename__ = "zonas"
 
     id = db.Column(db.Integer, primary_key=True)
-
     nome = db.Column(db.String(150), nullable=False, unique=True)
     area_total = db.Column(db.Float, nullable=False)
     area_disponivel = db.Column(db.Float, nullable=False)
@@ -20,19 +19,8 @@ class Zona(db.Model):
     latitude = db.Column(db.Float, nullable=True)
     longitude = db.Column(db.Float, nullable=True)
 
-    regras = db.relationship(
-        "RegraUrbanistica",
-        backref="zona",
-        lazy=True,
-        cascade="all, delete-orphan"
-    )
-
-    projetos = db.relationship(
-        "Projeto",
-        backref="zona",
-        lazy=True,
-        cascade="all, delete-orphan"
-    )
+    regras = db.relationship("RegraUrbanistica", backref="zona", lazy=True, cascade="all, delete-orphan")
+    projetos = db.relationship("Projeto", backref="zona", lazy=True, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Zona {self.nome}>"

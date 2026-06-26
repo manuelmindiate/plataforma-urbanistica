@@ -1,8 +1,8 @@
 import os
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, make_response
 from models import db, Zona, RegraUrbanistica, Projeto
 from checker import verificar_projeto
-from planner import classificar_zona, gerar_alertas
+from planner import classificar_zona, gerar_alertas, calcular_indicadores_zona
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///urbanrule.db")
@@ -11,9 +11,18 @@ app.config["SECRET_KEY"] = "urbanrule_secret"
 
 db.init_app(app)
 
-# =========================================================
+
+# =========================
+# GARANTIR TABELAS
+# =========================
+@app.before_request
+def criar_tabelas():
+    db.create_all()
+
+
+# =========================
 # DASHBOARD
-# =========================================================
+# =========================
 @app.route("/")
 def index():
     zonas = Zona.query.all()
@@ -25,35 +34,15 @@ def index():
     nao_conformes = len([p for p in projetos if p.resultado == "Não Conforme"])
     pendentes = len([p for p in projetos if p.resultado == "Pendente"])
 
-    zonas_analise = []
-    for zona in zonas:
-        indicadores = calcular_indicadores_zona(zona)
-
-        zonas_analise.append({
-            "id": zona.id,
-            "nome": zona.nome,
-            "crescimento_populacional": zona.crescimento_populacional,
-            "ocupacao_solo": zona.ocupacao_solo,
-            "novas_construcoes": zona.novas_construcoes,
-            "equipamentos_publicos": zona.equipamentos_publicos,
-            "area_disponivel": zona.area_disponivel,
-            "densidade_populacional": indicadores["densidade_populacional"],
-            "nivel": indicadores["nivel_pressao"],
-            "score": indicadores["score_pressao"],
-            "risco": indicadores["risco"],
-            "recomendacao": indicadores["recomendacao"]
-        })
-
-    projetos_recentes = Projeto.query.order_by(Projeto.id.desc()).limit(5).all()
+    zonas_analise = [calcular_indicadores_zona(z) for z in zonas]
 
     labels_zonas = [z.nome for z in zonas]
     crescimento_data = [z.crescimento_populacional for z in zonas]
     ocupacao_data = [z.ocupacao_solo for z in zonas]
     pressao_scores = [calcular_indicadores_zona(z)["score_pressao"] for z in zonas]
 
-    zona_mais_critica = None
-    if zonas_analise:
-        zona_mais_critica = max(zonas_analise, key=lambda z: z["score"])
+    projetos_recentes = Projeto.query.order_by(Projeto.id.desc()).limit(5).all()
+    alertas = gerar_alertas(zonas)
 
     return render_template(
         "index.html",
@@ -63,18 +52,18 @@ def index():
         nao_conformes=nao_conformes,
         pendentes=pendentes,
         zonas_analise=zonas_analise,
-        projetos_recentes=projetos_recentes,
         labels_zonas=labels_zonas,
         crescimento_data=crescimento_data,
         ocupacao_data=ocupacao_data,
         pressao_scores=pressao_scores,
-        zona_mais_critica=zona_mais_critica
+        projetos_recentes=projetos_recentes,
+        alertas=alertas
     )
 
 
-# =========================================================
+# =========================
 # ZONAS
-# =========================================================
+# =========================
 @app.route("/zonas")
 def listar_zonas():
     zonas = Zona.query.all()
@@ -108,9 +97,9 @@ def nova_zona():
     return render_template("nova_zona.html")
 
 
-# =========================================================
+# =========================
 # REGRAS
-# =========================================================
+# =========================
 @app.route("/regras")
 def listar_regras():
     regras = RegraUrbanistica.query.all()
@@ -146,9 +135,10 @@ def nova_regra():
 
     return render_template("nova_regra.html", zonas=zonas)
 
-    # =========================================================
+
+# =========================
 # PROJETOS
-# =========================================================
+# =========================
 @app.route("/projetos")
 def listar_projetos():
     projetos = Projeto.query.all()
@@ -196,9 +186,9 @@ def novo_projeto():
     return render_template("novo_projeto.html", zonas=zonas)
 
 
-# =========================================================
+# =========================
 # RESULTADO DO PROJETO
-# =========================================================
+# =========================
 @app.route("/projetos/<int:projeto_id>/resultado")
 def resultado_projeto(projeto_id):
     projeto = Projeto.query.get_or_404(projeto_id)
@@ -218,9 +208,9 @@ def resultado_projeto(projeto_id):
     )
 
 
-# =========================================================
+# =========================
 # MAPA
-# =========================================================
+# =========================
 @app.route("/mapa")
 def mapa_urbano():
     zonas = Zona.query.all()
@@ -242,7 +232,6 @@ def mapa_urbano():
             ]
 
             zonas_mapa.append({
-                "id": zona.id,
                 "nome": zona.nome,
                 "latitude": zona.latitude,
                 "longitude": zona.longitude,
@@ -270,94 +259,23 @@ def mapa_urbano():
                 "densidade": projeto.densidade_proposta
             })
 
-    return render_template(
-        "mapa.html",
-        zonas_mapa=zonas_mapa,
-        projetos_mapa=projetos_mapa
-    )
+    return render_template("mapa.html", zonas_mapa=zonas_mapa, projetos_mapa=projetos_mapa)
 
 
-# =========================================================
-# ANÁLISE DETALHADA DA ZONA
-# =========================================================
-@app.route("/zonas/<int:zona_id>/analise")
-def analise_zona(zona_id):
-    zona = Zona.query.get_or_404(zona_id)
-    indicadores = calcular_indicadores_zona(zona)
-    alertas = gerar_alertas(zona)
-
-    return render_template(
-        "analise_zona.html",
-        zona=zona,
-        indicadores=indicadores,
-        alertas=alertas
-    )
-
-
-# =========================================================
-# RELATÓRIO PDF
-# =========================================================
+# =========================
+# RELATÓRIO HTML
+# =========================
 @app.route("/relatorio")
-def gerar_relatorio():
+def relatorio():
     zonas = Zona.query.all()
     projetos = Projeto.query.all()
+    zonas_analise = [calcular_indicadores_zona(z) for z in zonas]
+    return render_template("relatorio.html", zonas=zonas, projetos=projetos, zonas_analise=zonas_analise)
 
-    buffer = io.BytesIO()
-    pdf = canvas.Canvas(buffer, pagesize=A4)
-    largura, altura = A4
 
-    y = altura - 50
-    pdf.setFont("Helvetica-Bold", 14)
-    pdf.drawString(50, y, "RELATÓRIO URBANRULE+")
-    y -= 30
-
-    pdf.setFont("Helvetica", 11)
-    pdf.drawString(50, y, f"Total de zonas: {len(zonas)}")
-    y -= 20
-    pdf.drawString(50, y, f"Total de projetos: {len(projetos)}")
-    y -= 30
-
-    pdf.setFont("Helvetica-Bold", 12)
-    pdf.drawString(50, y, "Indicadores Urbanos por Zona")
-    y -= 25
-
-    pdf.setFont("Helvetica", 10)
-
-    for zona in zonas:
-        indicadores = calcular_indicadores_zona(zona)
-        alertas = gerar_alertas(zona)
-
-        linhas = [
-            f"Zona: {zona.nome}",
-            f"Densidade populacional: {indicadores['densidade_populacional']}",
-            f"Pressão urbana: {indicadores['nivel_pressao']} (score {indicadores['score_pressao']})",
-            f"Risco: {indicadores['risco']}",
-            f"Recomendação: {indicadores['recomendacao']}"
-        ]
-
-        for alerta in alertas:
-            linhas.append(f"- {alerta}")
-
-        for linha in linhas:
-            pdf.drawString(50, y, linha)
-            y -= 15
-            if y < 60:
-                pdf.showPage()
-                pdf.setFont("Helvetica", 10)
-                y = altura - 50
-
-        y -= 10
-
-    pdf.save()
-    buffer.seek(0)
-
-    return send_file(
-        buffer,
-        as_attachment=True,
-        download_name="relatorio_urbanrule.pdf",
-        mimetype="application/pdf"
-    )
-
+# =========================
+# SEED ONLINE
+# =========================
 @app.route("/seed")
 def executar_seed():
     from seed import seed_data
@@ -368,5 +286,4 @@ def executar_seed():
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
-
     app.run(host="0.0.0.0", port=5000, debug=True)

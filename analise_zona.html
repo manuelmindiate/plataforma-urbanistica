@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Análise da Zona</h2>
+    <p class="text-muted">Diagnóstico urbano automático da zona selecionada.</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h4>{{ zona.nome }}</h4>
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <p><strong>Área total:</strong> {{ zona.area_total }}</p>
+                <p><strong>Área disponível:</strong> {{ zona.area_disponivel }}%</p>
+                <p><strong>População:</strong> {{ zona.populacao }}</p>
+                <p><strong>Ocupação do solo:</strong> {{ zona.ocupacao_solo }}%</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Novas construções:</strong> {{ zona.novas_construcoes }}</p>
+                <p><strong>Equipamentos públicos:</strong> {{ zona.equipamentos_publicos }}</p>
+                <p><strong>Crescimento populacional:</strong> {{ zona.crescimento_populacional }}%</p>
+                <p><strong>Densidade populacional:</strong> {{ indicadores.densidade_populacional }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Indicadores de Planeamento</h5>
+        <p><strong>Score de pressão urbana:</strong> {{ indicadores.score_pressao }}</p>
+        <p><strong>Nível de pressão:</strong> {{ indicadores.nivel_pressao }}</p>
+        <p><strong>Risco:</strong> {{ indicadores.risco }}</p>
+        <p><strong>Recomendação:</strong> {{ indicadores.recomendacao }}</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="mb-3">Alertas Urbanos</h5>
+        <ul class="list-group">
+            {% for alerta in alertas %}
+            <li class="list-group-item">{{ alerta }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

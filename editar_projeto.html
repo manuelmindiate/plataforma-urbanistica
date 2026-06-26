@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Projeto</h2>
+
+<div class="section-card">
+    <form method="POST">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label>Nome do Projeto</label>
+                <input type="text" name="nome" class="form-control" value="{{ projeto.nome }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label>Zona</label>
+                <select name="zona_id" class="form-select" required>
+                    {% for zona in zonas %}
+                    <option value="{{ zona.id }}" {% if zona.id == projeto.zona_id %}selected{% endif %}>
+                        {{ zona.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Altura Proposta</label>
+                <input type="number" step="0.1" name="altura_proposta" class="form-control" value="{{ projeto.altura_proposta }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Ocupação Proposta (%)</label>
+                <input type="number" step="0.1" name="ocupacao_proposta" class="form-control" value="{{ projeto.ocupacao_proposta }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Afastamento Proposto</label>
+                <input type="number" step="0.1" name="afastamento_proposto" class="form-control" value="{{ projeto.afastamento_proposto }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Uso Proposto</label>
+                <input type="text" name="uso_proposto" class="form-control" value="{{ projeto.uso_proposto }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Densidade Proposta</label>
+                <input type="number" step="0.1" name="densidade_proposta" class="form-control" value="{{ projeto.densidade_proposta }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Pisos Propostos</label>
+                <input type="number" name="pisos_propostos" class="form-control" value="{{ projeto.pisos_propostos }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Latitude</label>
+                <input type="number" step="any" name="latitude" class="form-control" value="{{ projeto.latitude or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label>Longitude</label>
+                <input type="number" step="any" name="longitude" class="form-control" value="{{ projeto.longitude or '' }}">
+            </div>
+        </div>
+
+        <button class="btn btn-primary mt-4">Atualizar Projeto</button>
+    </form>
+</div>
+{% endblock %}

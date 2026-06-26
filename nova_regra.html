@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Nova Regra Urbanística</h2>
+    <p class="text-muted">Adicionar uma regra associada a uma zona urbana.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Zona</label>
+                    <select name="zona_id" class="form-select" required>
+                        <option value="">Selecione a zona</option>
+                        {% for zona in zonas %}
+                        <option value="{{ zona.id }}">{{ zona.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Altura máxima</label>
+                    <input type="number" step="0.01" name="altura_maxima" class="form-control" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Índice de ocupação</label>
+                    <input type="number" step="0.01" name="indice_ocupacao" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Afastamento frontal</label>
+                    <input type="number" step="0.01" name="afastamento_frontal" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Uso permitido</label>
+                    <input type="text" name="uso_permitido" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Densidade máxima</label>
+                    <input type="number" step="0.01" name="densidade_maxima" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Pisos máximos</label>
+                    <input type="number" name="pisos_maximos" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success">Guardar Regra</button>
+                <a href="{{ url_for('listar_regras') }}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

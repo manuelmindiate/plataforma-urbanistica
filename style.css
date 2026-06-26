@@ -1,0 +1,25 @@
+body {
+    background-color: #f5f7fa;
+}
+
+h1, h2, h3, h4, h5 {
+    font-weight: 700;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.badge {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}

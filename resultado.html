@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Resultado da Verificação</h2>
+    <p class="text-muted">Análise automática do projeto submetido.</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h4>{{ projeto.nome }}</h4>
+        <p class="mb-1"><strong>Zona:</strong> {{ projeto.zona.nome if projeto.zona else "Sem zona" }}</p>
+        <p class="mb-1"><strong>Resultado final:</strong>
+            {% if resultado.status == "Conforme" %}
+                <span class="badge bg-success">Conforme</span>
+            {% elif resultado.status == "Não Conforme" %}
+                <span class="badge bg-danger">Não Conforme</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">{{ resultado.status }}</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="mb-3">Detalhes da verificação</h5>
+        <ul class="list-group">
+            {% for item in resultado.detalhes %}
+            <li class="list-group-item">{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Zona</h2>
+
+<div class="section-card">
+    <form method="POST">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label>Nome</label>
+                <input type="text" name="nome" class="form-control" value="{{ zona.nome }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Área Total</label>
+                <input type="number" step="0.1" name="area_total" class="form-control" value="{{ zona.area_total }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Área Disponível (%)</label>
+                <input type="number" step="0.1" name="area_disponivel" class="form-control" value="{{ zona.area_disponivel }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>População</label>
+                <input type="number" name="populacao" class="form-control" value="{{ zona.populacao }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Ocupação do Solo (%)</label>
+                <input type="number" step="0.1" name="ocupacao_solo" class="form-control" value="{{ zona.ocupacao_solo }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Novas Construções</label>
+                <input type="number" name="novas_construcoes" class="form-control" value="{{ zona.novas_construcoes }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Equipamentos Públicos</label>
+                <input type="number" name="equipamentos_publicos" class="form-control" value="{{ zona.equipamentos_publicos }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Crescimento Populacional (%)</label>
+                <input type="number" step="0.1" name="crescimento_populacional" class="form-control" value="{{ zona.crescimento_populacional }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Latitude</label>
+                <input type="number" step="any" name="latitude" class="form-control" value="{{ zona.latitude or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label>Longitude</label>
+                <input type="number" step="any" name="longitude" class="form-control" value="{{ zona.longitude or '' }}">
+            </div>
+        </div>
+
+        <button class="btn btn-primary mt-4">Atualizar Zona</button>
+    </form>
+</div>
+{% endblock %}

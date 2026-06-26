@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhe da Zona{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">{{ zona.nome }}</h2>
+
+    <div class="row">
+        <!-- dados da zona -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">Dados da Zona</div>
+                <div class="card-body">
+                    <p><strong>Área Total:</strong> {{ zona.area_total }}</p>
+                    <p><strong>Área Disponível:</strong> {{ zona.area_disponivel }}%</p>
+                    <p><strong>População:</strong> {{ zona.populacao }}</p>
+                    <p><strong>Ocupação do Solo:</strong> {{ zona.ocupacao_solo }}%</p>
+                    <p><strong>Novas Construções:</strong> {{ zona.novas_construcoes }}</p>
+                    <p><strong>Equipamentos Públicos:</strong> {{ zona.equipamentos_publicos }}</p>
+                    <p><strong>Crescimento Populacional:</strong> {{ zona.crescimento_populacional }}%</p>
+                    <p><strong>Latitude:</strong> {{ zona.latitude }}</p>
+                    <p><strong>Longitude:</strong> {{ zona.longitude }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- análise -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header 
+                    {% if nivel == 'Alta Pressão' %}bg-danger
+                    {% elif nivel == 'Média Pressão' %}bg-warning
+                    {% else %}bg-success{% endif %}
+                    text-white">
+                    Análise Inteligente da Zona
+                </div>
+                <div class="card-body">
+                    <p><strong>Nível:</strong> {{ nivel }}</p>
+                    <p><strong>Score:</strong> {{ score }}</p>
+
+                    <h6>Alertas</h6>
+                    <ul>
+                        {% for alerta in alertas %}
+                            <li>{{ alerta }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <h6 class="mt-3">Recomendações</h6>
+                    <ul>
+                        {% for rec in recomendacoes %}
+                            <li>{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- regra urbanística -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">Regra Urbanística da Zona</div>
+        <div class="card-body">
+            {% if regra %}
+                <p><strong>Altura Máxima:</strong> {{ regra.altura_maxima }} m</p>
+                <p><strong>Índice de Ocupação:</strong> {{ regra.indice_ocupacao }}%</p>
+                <p><strong>Afastamento Frontal:</strong> {{ regra.afastamento_frontal }} m</p>
+                <p><strong>Uso Permitido:</strong> {{ regra.uso_permitido }}</p>
+                <p><strong>Densidade Máxima:</strong> {{ regra.densidade_maxima }}</p>
+                <p><strong>Pisos Máximos:</strong> {{ regra.pisos_maximos }}</p>
+            {% else %}
+                <div class="alert alert-warning">Esta zona ainda não tem regra urbanística cadastrada.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- projetos da zona -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white">Projetos da Zona</div>
+        <div class="card-body">
+            {% if projetos %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Resultado</th>
+                                <th>Altura</th>
+                                <th>Uso</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for projeto in projetos %}
+                            <tr>
+                                <td>{{ projeto.id }}</td>
+                                <td>{{ projeto.nome }}</td>
+                                <td>{{ projeto.resultado }}</td>
+                                <td>{{ projeto.altura_proposta }}</td>
+                                <td>{{ projeto.uso_proposto }}</td>
+                                <td>
+                                    <a href="{{ url_for('resultado_projeto', projeto_id=projeto.id) }}" class="btn btn-sm btn-info">
+                                        Ver Resultado
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">Não há projetos cadastrados nesta zona.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('listar_zonas') }}" class="btn btn-outline-primary">Voltar às Zonas</a>
+</div>
+{% endblock %}

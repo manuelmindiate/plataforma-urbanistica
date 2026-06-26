@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Mapa Urbano</h2>
+    <p class="text-muted">Visualização espacial das zonas e projetos do UrbanRule+.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div id="map"></div>
+    </div>
+</div>
+
+<script>
+    const zonas = {{ zonas_mapa|tojson }};
+    const projetos = {{ projetos_mapa|tojson }};
+
+    const map = L.map('map').setView([-16.230, 39.920], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    zonas.forEach(zona => {
+        if (zona.poligono) {
+            let cor = "green";
+            if (zona.nivel === "Alta") cor = "red";
+            else if (zona.nivel === "Média") cor = "orange";
+
+            L.polygon(zona.poligono, {
+                color: cor,
+                fillColor: cor,
+                fillOpacity: 0.3
+            }).addTo(map)
+            .bindPopup(`
+                <strong>${zona.nome}</strong><br>
+                Pressão: ${zona.nivel}<br>
+                Score: ${zona.score}<br>
+                Crescimento: ${zona.crescimento_populacional}%<br>
+                Ocupação: ${zona.ocupacao_solo}%<br>
+                Área disponível: ${zona.area_disponivel}%
+            `);
+        }
+    });
+
+    projetos.forEach(projeto => {
+        let cor = "blue";
+        if (projeto.resultado === "Não Conforme") cor = "red";
+        else if (projeto.resultado === "Conforme") cor = "green";
+        else cor = "orange";
+
+        L.circleMarker([projeto.latitude, projeto.longitude], {
+            radius: 8,
+            color: cor,
+            fillColor: cor,
+            fillOpacity: 0.8
+        }).addTo(map)
+        .bindPopup(`
+            <strong>${projeto.nome}</strong><br>
+            Zona: ${projeto.zona}<br>
+            Resultado: ${projeto.resultado}<br>
+            Altura: ${projeto.altura}<br>
+            Uso: ${projeto.uso}<br>
+            Densidade: ${projeto.densidade}
+        `);
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Regra Urbanística</h2>
+
+<div class="section-card">
+    <form method="POST">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label>Zona</label>
+                <select name="zona_id" class="form-select" required>
+                    {% for zona in zonas %}
+                    <option value="{{ zona.id }}" {% if zona.id == regra.zona_id %}selected{% endif %}>
+                        {{ zona.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Altura Máxima</label>
+                <input type="number" step="0.1" name="altura_maxima" class="form-control" value="{{ regra.altura_maxima }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Índice de Ocupação (%)</label>
+                <input type="number" step="0.1" name="indice_ocupacao" class="form-control" value="{{ regra.indice_ocupacao }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Afastamento Frontal</label>
+                <input type="number" step="0.1" name="afastamento_frontal" class="form-control" value="{{ regra.afastamento_frontal }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Uso Permitido</label>
+                <input type="text" name="uso_permitido" class="form-control" value="{{ regra.uso_permitido }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Densidade Máxima</label>
+                <input type="number" step="0.1" name="densidade_maxima" class="form-control" value="{{ regra.densidade_maxima }}" required>
+            </div>
+            <div class="col-md-3">
+                <label>Pisos Máximos</label>
+                <input type="number" name="pisos_maximos" class="form-control" value="{{ regra.pisos_maximos }}" required>
+            </div>
+        </div>
+
+        <button class="btn btn-primary mt-4">Atualizar Regra</button>
+    </form>
+</div>
+{% endblock %}

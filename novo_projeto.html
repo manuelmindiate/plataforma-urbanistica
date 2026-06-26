@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Novo Projeto</h2>
+    <p class="text-muted">Submeter um projeto para verificação urbanística automática.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nome do projeto</label>
+                    <input type="text" name="nome" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Zona</label>
+                    <select name="zona_id" class="form-select" required>
+                        <option value="">Selecione a zona</option>
+                        {% for zona in zonas %}
+                        <option value="{{ zona.id }}">{{ zona.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Altura proposta</label>
+                    <input type="number" step="0.01" name="altura_proposta" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Ocupação proposta</label>
+                    <input type="number" step="0.01" name="ocupacao_proposta" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Afastamento proposto</label>
+                    <input type="number" step="0.01" name="afastamento_proposto" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Uso proposto</label>
+                    <input type="text" name="uso_proposto" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Densidade proposta</label>
+                    <input type="number" step="0.01" name="densidade_proposta" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Pisos propostos</label>
+                    <input type="number" name="pisos_propostos" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Latitude</label>
+                    <input type="number" step="0.000001" name="latitude" class="form-control">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Longitude</label>
+                    <input type="number" step="0.000001" name="longitude" class="form-control">
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success">Submeter Projeto</button>
+                <a href="{{ url_for('listar_projetos') }}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

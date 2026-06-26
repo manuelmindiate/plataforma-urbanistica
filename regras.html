@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">Regras Urbanísticas</h2>
+        <p class="text-muted mb-0">Base de regras para verificação automática de projetos.</p>
+    </div>
+    <a href="{{ url_for('nova_regra') }}" class="btn btn-primary">+ Nova Regra</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if regras %}
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Zona</th>
+                        <th>Altura Máx.</th>
+                        <th>Índice de Ocupação</th>
+                        <th>Afastamento Frontal</th>
+                        <th>Uso Permitido</th>
+                        <th>Densidade Máxima</th>
+                        <th>Pisos Máximos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for regra in regras %}
+                    <tr>
+                        <td>{{ regra.id }}</td>
+                        <td>{{ regra.zona.nome if regra.zona else "Sem zona" }}</td>
+                        <td>{{ regra.altura_maxima }}</td>
+                        <td>{{ regra.indice_ocupacao }}</td>
+                        <td>{{ regra.afastamento_frontal }}</td>
+                        <td>{{ regra.uso_permitido }}</td>
+                        <td>{{ regra.densidade_maxima }}</td>
+                        <td>{{ regra.pisos_maximos }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="alert alert-info mb-0">Nenhuma regra cadastrada.</div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
